@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}ChocoTube Pro{% endblock %}</title>
+  <script>try{if(localStorage.getItem('choco_theme')==='light')document.documentElement.classList.add('theme-light')}catch(e){}</script>
+  <link rel="stylesheet" href="/static/css/base.css?v={{ static_ver }}" />
+  <link rel="stylesheet" href="/static/css/global.css?v={{ static_ver }}" />
+  <link rel="stylesheet" href="/static/css/search.css?v={{ static_ver }}" />
+  <link rel="stylesheet" href="/static/css/channel.css?v={{ static_ver }}" />
+  <link rel="stylesheet" href="/static/css/watch.css?v={{ static_ver }}" />
+  <link rel="stylesheet" href="/static/css/library.css?v={{ static_ver }}" />
+  <link rel="stylesheet" href="/static/css/settings.css?v={{ static_ver }}" />
+  <link rel="stylesheet" href="/static/css/shorts.css?v={{ static_ver }}" />
+  <link rel="stylesheet" href="/static/css/tool.css?v={{ static_ver }}" />
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header>
+    <div class="header-inner">
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="メニューを開く" aria-controls="sideMenu" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="/" class="logo">
+        <span class="logo-inv">Choco</span><span class="logo-tube">Tube Pro</span><span class="logo-ver" id="logoVer"></span>
+      </a>
+      <div class="search-wrapper">
+        <form class="search-form" id="searchForm">
+          <input type="text" id="searchInput" class="search-input" placeholder="動画を検索..." autocomplete="off" />
+          <button type="submit" class="search-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+        </form>
+        <ul id="suggestions" class="suggestions-list" hidden></ul>
+      </div>
+      <div class="header-actions">
+        <!-- Theater Mode Button (watch page only) -->
+        <button type="button" class="header-icon-btn theater-toggle-btn" id="headerTheaterBtn" title="シアターモード (T)" aria-pressed="false" style="display:none">
+          <svg id="theaterIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M8 19v2M16 19v2"/></svg>
+        </button>
+        <!-- Theme Toggle -->
+        <button type="button" class="header-icon-btn theme-toggle-btn" id="themeToggleBtn" title="ダーク/ライト切り替え" aria-label="テーマ切り替え">
+          <svg class="theme-icon-dark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="theme-icon-light" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- YouTube-like side menu -->
+  <div class="side-menu-backdrop" id="sideMenuBackdrop" hidden></div>
+  <aside class="side-menu" id="sideMenu" aria-hidden="true">
+    <div class="side-menu-header">
+      <button type="button" class="menu-btn" id="sideMenuCloseBtn" aria-label="メニューを閉じる">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span class="side-menu-title">メニュー</span>
+    </div>
+    <nav class="side-menu-nav">
+      <a href="/" class="side-menu-link{% if active == 'home' %} active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+        <span>ホーム</span>
+      </a>
+      <a href="/library" class="side-menu-link{% if active == 'library' %} active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>ライブラリ</span>
+      </a>
+      <a href="/dl" class="side-menu-link{% if active == 'dl' %} active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>ダウンロード</span>
+      </a>
+      <a href="/links" class="side-menu-link{% if active == 'links' %} active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>リンク</span>
+      </a>
+      <a href="/chat" class="side-menu-link{% if active == 'chat' %} active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>チャット</span>
+      </a>
+      <a href="/tool" class="side-menu-link{% if active == 'tool' %} active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span>ツール</span>
+      </a>
+      <div class="side-menu-sep"></div>
+      <a href="/settings" class="side-menu-link{% if active == 'settings' %} active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>設定</span>
+      </a>
+    </nav>
+  </aside>
+
+  {% block content %}{% endblock %}
+
+  <script src="/static/js/utils.js?v={{ static_ver }}"></script>
+  <script src="/static/js/components.js?v={{ static_ver }}"></script>
+  <script src="/static/js/library.js?v={{ static_ver }}"></script>
+  <script src="/static/js/header.js?v={{ static_ver }}"></script>
+  <script src="/static/js/page-trending.js?v={{ static_ver }}"></script>
+  <script src="/static/js/page-search.js?v={{ static_ver }}"></script>
+  <script src="/static/js/page-channel.js?v={{ static_ver }}"></script>
+  <script src="/static/js/page-playlist.js?v={{ static_ver }}"></script>
+  <script src="/static/js/page-mix.js?v={{ static_ver }}"></script>
+  <script src="/static/js/page-hashtag.js?v={{ static_ver }}"></script>
+  <script src="/static/js/page-watch.js?v={{ static_ver }}"></script>
+  <script src="/static/js/page-library.js?v={{ static_ver }}"></script>
+  <script src="/static/js/page-dl.js?v={{ static_ver }}"></script>
+  <script src="/static/js/page-settings.js?v={{ static_ver }}"></script>
+  <script src="/static/js/background.js?v={{ static_ver }}"></script>
+  <script src="/static/js/page-shorts.js?v={{ static_ver }}"></script>
+  {% block scripts %}{% endblock %}
+  <script>
+    fetch('/version').then(r=>r.json()).then(d=>{
+      const el = document.getElementById('logoVer');
+      if(el && d.ver) el.textContent = ' v' + d.ver;
+    }).catch(()=>{});
+  </script>
+</body>
+</html>
